@@ -70,6 +70,7 @@
 白肉鱼|white fish
 碱水面|alkaline noodles
 米浆|rice batter
+大米粉|rice flour
 米粉|rice noodles
 米醋|rice vinegar
 粉丝|glass noodles

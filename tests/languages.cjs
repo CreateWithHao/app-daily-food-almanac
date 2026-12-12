@@ -39,11 +39,24 @@ for(const city of LocalMenu.cities){
       if(raw.match==='当天'){
         assert.equal(en.notes[0],MealTexts[raw.image][3]);
         assert.equal(zh.notes[0],MealTexts[raw.image][4]);
-      }else{
+      }else if(raw===menu.main || raw.marketMatch){
         assert(en.notes[0].includes(formatDate.format(new Date(day+'T12:00:00Z'))),en.notes[0]);
         assert(zh.notes[0].includes(Number(day.slice(5,7))+'月'+Number(day.slice(8))+'日'),zh.notes[0]);
       }
-      if(raw.months?.[Number(day.slice(5,7))-1])assert(!en.reason.includes('This selection borrows a preparation'));
+      assert.equal(en.notes.at(-1),MealTexts[raw.image][3]);
+      assert.equal(zh.notes.at(-1),MealTexts[raw.image][4]);
+      if(raw.marketMatch && raw.match!=='当天' && raw.url!==raw.marketMatch.url){
+        assert.equal(en.relatedSource.url,raw.marketMatch.url);
+        assert.equal(zh.relatedSource.url,raw.marketMatch.url);
+      }
+      if(raw===menu.main && raw.match!=='当天' && !raw.marketMatch){
+        assert(en.notes[0].includes(MealTexts[raw.pair.image][0]));
+        assert(zh.notes[0].includes(raw.pair.name));
+        if(raw.pair.ingredient){
+          assert(zh.notes[0].includes(raw.pair.ingredient));
+          assert(en.notes[0].includes(FoodLanguage.ingredients[raw.pair.ingredient]));
+        }
+      }
       assert.equal(en.image,zh.image);assert.equal(en.url,zh.url);
     }
   }

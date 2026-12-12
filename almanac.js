@@ -196,11 +196,13 @@
     const slots=cache.get(city.id);
     const ms=Date.parse(dateISO+'T00:00:00Z'), elapsed=(ms-edition)/dayMs;
     const eventPlan=eventsFor(city.country);
-    function at(offset,month=new Date(ms).getUTCMonth()){
+    const month=new Date(ms).getUTCMonth();
+    const dayAt=offset=>new Date(ms+offset*dayMs).toISOString().slice(0,10);
+    function at(offset,monthIndex=month){
       const index=elapsed+offset;
       const group=slots[mod(index,period)];
       const chosen=group[mod(Math.floor(index/period),group.length)];
-      const current=chosen.months?.[month];
+      const current=chosen.months?.[monthIndex];
       const meal={...chosen,...current};
       if(chosen.months && !current){
         meal.reason='这道菜取自'+chosen.origin.split(' · ').pop()+'的'+chosen.season+'食单。'+chosen.method;
@@ -217,25 +219,68 @@
     const pair=eventPlan.get(pairDay) || at(offset,pairDate.getUTCMonth());
     main.pair={day:pairDay,name:pair.name,image:pair.image,origin:pair.origin,ingredient:shared(main,pair),
       technique:sharedTechnique(main,pair),country:countryOf(main)===countryOf(pair)?countryOf(main):undefined,
-      firstIngredient:pair.ingredient.split('、')[0],url:pair.url,source:pair.source};
+      firstIngredient:pair.ingredient.split('、')[0],ingredients:pair.ingredient,url:pair.url,source:pair.source};
     const local=LocalMenu.get(city,dateISO);
     const ingredient=shared(main,local);
     if(main.match!=='当天' && main.city!==city.id && ingredient){
       Object.assign(main,{linkIngredient:ingredient,linkName:local.name,linkImage:local.image});
       main.reason='本地食单里的'+ingredient+'，也能在这道菜里尝到。'+main.reason;
     }
-    const cards=(eventsByDate.get(dateISO)||[]).filter(f=>key(f.name)!==key(main.name)).map(f=>({...f}));
-    // Keep the four daily positions separated by at least 91 days.
-    for(const offset of [91,183,274]){
-      if(cards.length===3) break;
-      const f=at(offset);
-      if(cards.some(c=>key(c.name)===key(f.name))) continue;
+    const events=eventsByDate.get(dateISO)||[];
+    const cards=events.filter(f=>key(f.name)!==key(main.name)).map(f=>({...f}));
+    function addCard(f){
       const item=shared(f,main);
       if(item)Object.assign(f,{linkIngredient:item,linkName:main.name,linkImage:main.image});
-      f.occasion=item?'同用'+item:'地方风味';
+      f.occasion=f.city===city.id?'本地风味':item?'同用'+item:'地方风味';
       cards.push(f);
     }
-    const month=new Date(ms).getUTCMonth();
+    // On observances, keep a local choice alongside the shared international feature.
+    // Shift a run of consecutive holidays together to avoid either adjacent cover.
+    const nearbyEvent=delta=>eventPlan.has(dayAt(delta));
+    if(main.match==='当天'){
+      let start=0,end=0;
+      while(nearbyEvent(start-1))start--;
+      while(nearbyEvent(end+1))end++;
+      const menu=LocalMenu.monthly(city,month);
+      const pick=(delta,shift)=>menu[mod(ms/dayMs+delta+shift,menu.length)];
+      const before=key(at(start-1).name),after=key(at(end+1).name);
+      for(let shift=0;shift<menu.length;shift++){
+        if(key(pick(start,shift).name)===before || key(pick(end,shift).name)===after)continue;
+        const dish=pick(0,shift);
+        if(key(dish.name)===key(main.name))continue;
+        addCard({...dish,city:city.id,origin:city.country+' · '+city.name,months:{[month]:dish},
+          match:'餐桌灵感',kind:'本地风味'});
+        break;
+      }
+    }
+    // Monthly offsets are far enough apart that neighbouring menus cannot overlap.
+    // Keep the local dishes free on both sides of an observance.
+    const allowHome=main.match!=='当天' && main.city!==city.id && !nearbyEvent(-1) && !nearbyEvent(1);
+    const candidates=[];
+    for(const offset of [91,183,274,30,61,122,152,213,244,305,335]){
+      const f=at(offset);
+      if(f.city===city.id && !allowHome)continue;
+      if(f.months && !f.months[month])continue;
+      let score=0;
+      if(f.city===city.id)score+=4;
+      if(shared(f,main))score+=2;
+      if(marketFor(f,city.country,month))score++;
+      candidates.push({f,score});
+    }
+    candidates.sort((a,b)=>b.score-a.score);
+    const countries=new Set([main,...cards].map(countryOf));
+    for(const {f} of candidates){
+      if(cards.length===3)break;
+      if(f.city===city.id){
+        if(cards.some(card=>card.city===city.id))continue;
+      }else if(countries.has(countryOf(f)))continue;
+      addCard(f);
+      countries.add(countryOf(f));
+    }
+    for(const {f} of candidates){
+      if(cards.length===3)break;
+      if(!cards.includes(f) && f.city!==city.id)addCard(f);
+    }
     for(const f of [main,...cards]){
       const match=marketFor(f,city.country,month);
       if(match)f.marketMatch=match;

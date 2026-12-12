@@ -7,7 +7,7 @@
   }
 
   function normalized(value) {
-    return value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[\s-]/g, "");
+    return value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[\s’'-]/g, "");
   }
 
   function distanceKm(a, b) {

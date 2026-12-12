@@ -104,35 +104,6 @@
 洛杉矶旅游局|Los Angeles Tourism
 新南威尔士州旅游局|Destination NSW`.split('\n').map(r=>r.split('|')));
 
-  // Crop calendars describe their own markets. Keep that geography visible
-  // when a reader is borrowing a dish from another city.
-  const market = {
-    shanghai: {
-      '冬季':['入冬后，菜场里能找到俗称「霜打菜」的大棵青菜，梗厚、叶嫩，适合分开下锅。','Winter markets carry mature greens known locally as frost-kissed greens. The thick stems take longer to soften than the leaves.'],
-      '春季':['春笋、嫩蚕豆和菜薹陆续上市，春菜哪一种先到，就从哪一种吃起。','Bamboo shoots, broad beans and tender flowering greens come to market in succession through spring.'],
-      '夏季':['夏日家常汤羹常用瓜类。瓜煮软后会出汁，用来炒蛋或做汤都合适。','Gourds are a summer staple in home kitchens. Their flesh releases enough moisture to soften an egg stir-fry or make a light broth.'],
-      '秋季':['秋日菜摊上常见的小棵青菜，当地也叫「小塘菜」，菜叶嫩，适合快炒。','Autumn brings the small, tender greens known locally as xiaotangcai. Their leaves need only a quick turn in a hot pan.']
-    },
-    'new-york': {
-      '冬季':['冬天的农夫市集仍有农场储藏的根菜、苹果和南瓜，适合从耐储食材里挑一道热菜。','Winter farmers’ markets draw on stored roots, apples and winter squash, giving cooks a choice of local produce after the harvest.'],
-      '春季':['春季农夫市集陆续迎来嫩叶菜、芦笋和小红萝卜，菜摊从冬储作物换上新绿。','Asparagus, radishes and leafy greens gradually return to spring farmers’ markets as storage crops give way to new growth.'],
-      '夏季':['夏季的市集有番茄、甜椒、玉米和核果，可以围绕当季的一种主料来安排这顿饭。','Summer farm stands offer tomatoes, sweet peppers, corn and stone fruit, enough to build a meal around one ripe ingredient.'],
-      '秋季':['苹果采收时，农场摊位也逐渐换上南瓜和根菜，适合烤出甜味或慢煮。','Apple harvest coincides with the return of squash and roots to market stands—ingredients that turn sweeter with a little time in the oven.']
-    },
-    melbourne:{
-      '冬季':['维州冬季食材清单里有大葱、土豆、花椰菜和胡萝卜，适合煮汤或烤软再吃。','Victoria’s winter produce guide lists leeks, potatoes, cauliflower and carrots, all well suited to a pot of soup or a roasting tray.'],
-      '春季':['维州春季可选芦笋、菠菜和豌豆，柠檬也在这一季的食材清单上。','Asparagus, spinach and peas appear on Victoria’s spring produce list, alongside lemons.'],
-      '夏季':['南半球的夏季，维州当季清单里有桃、番茄、甜玉米和黄瓜。','In the Southern Hemisphere summer, Victoria’s seasonal list includes peaches, tomatoes, sweet corn and cucumbers.'],
-      '秋季':['维州秋季清单里有苹果、梨、胡萝卜和土豆，既能做甜点，也能配成一餐。','Victoria’s autumn list puts apples and pears alongside carrots and potatoes, with options for both sweet and savoury cooking.']
-    }
-  };
-  const traditions={
-    beijing:'Noodle shops serve wheat noodles with a rich bean sauce and bowls of crisp garnishes. At hotpot tables, sesame paste accompanies lamb cooked in clear broth.',
-    tokyo:'Everyday cooking still has ties to Edo street stalls and the clam-and-rice meals of the Fukagawa waterfront.',
-    singapore:'At hawker centres, neighbours share tables and order from stalls that cook with coconut milk, curry spices and soy sauce.',
-    london:'Pie shops, pubs and breakfast cafés each have their own staples. This dish comes from that everyday repertoire.',
-    'cape-town':'In the Bo-Kaap neighbourhood, family restaurants serve dishes layered with spices, often with rice to catch the juices.'
-  };
   function sourceName(f) {
     const stem=f.source.split('·')[0].trim();
     return publishers[stem] || (/\p{Script=Han}/u.test(stem)?new URL(f.url).hostname.replace(/^www\./,''):stem);
@@ -141,95 +112,141 @@
   function dateLabel(day,en) {
     return en?shortDate.format(new Date(day+'T12:00:00Z')):Number(day.slice(5,7))+'月'+Number(day.slice(8))+'日';
   }
-  const techniques={'蒸制':'steaming','慢炖':'slow cooking','烘烤':'baking and roasting','翻炒':'stir-frying','煎制':'pan-frying','油炸':'deep-frying','凉拌':'cold preparations','包馅':'filled dishes'};
-  // The neighbouring dish is the one actually served, including any holiday substitution.
-  function pairingReason(f,day,en) {
+  function ingredientName(image,index=0){
+    const term=MealTexts[image][1].split(',')[index].trim();
+    return /^(Argentine|Yunnan|Northeastern)\b/.test(term) ? term : term[0].toLowerCase()+term.slice(1);
+  }
+  // The market guide belongs to the city that publishes it, even on a guest menu.
+  function marketReason(hit,state,en){
+    const stamp=dateLabel(state.day,en);
+    const local=!state.borrowed && hit.city.id===state.profile.id;
+    const where=local?(en?'the local market':'本地'):cityName(hit.city,en);
+    const crop=en?ingredientName(hit.image):hit.ingredient;
+    if(hit.city.id==='sao-paulo'){
+      const source=local?'the local wholesale market':'São Paulo’s wholesale market';
+      return en ? 'For '+stamp+', look for '+crop+' in this month’s buying guide from '+source+'.'
+        : stamp+'选'+crop+'，它正好在'+where+'批发市场这个月的采购清单上。';
+    }
+    const month=Number(state.day.slice(5,7));
+    const offset=hit.city.id==='melbourne'?2:0;
+    const season=(Math.floor(month%12/3)+offset)%4;
+    const zhSeason=['冬','春','夏','秋'][season];
+    const enSeason=['winter','spring','summer','autumn'][season];
+    if(hit.city.id==='new-york' && season===0){
+      return en ? 'Winter farm stands in '+(local?'the city':'New York')+' still carry produce stored after harvest. For '+stamp+', look for '+crop+'.'
+        : stamp+'，'+where+'农夫市集仍有农场储藏过冬的蔬菜，今天就挑耐储的'+crop+'。';
+    }
+    if(hit.city.id==='shanghai' && season===0){
+      return en ? 'On '+stamp+', look for winter bok choy at '+(local?'the market':'Shanghai’s markets')+'. The large plants are known locally as “frost-kissed greens”.'
+        : stamp+'，'+where+'菜场里能买到冬天长成的大棵青菜，俗称「霜打菜」。';
+    }
+    if(hit.city.id==='shanghai' && season===3){
+      return en ? 'For '+stamp+', try the tender baby bok choy sold as xiaotangcai at '+(local?'the market':'Shanghai’s autumn markets')+'.'
+        : stamp+'，'+where+'秋天菜摊上的小青菜正嫩，摊主也叫它「小塘菜」。';
+    }
+    return en ? 'The '+stamp+' menu takes its cue from '+where+'’s '+enSeason+' produce guide. This is a good time to look for '+crop+'.'
+      : stamp+'这顿饭从'+crop+'吃起。它就在'+where+'的'+zhSeason+'季食材清单里。';
+  }
+  const techniques={
+    '蒸制':['都要上锅蒸','both rely on steam'],
+    '慢炖':['都讲究小火慢炖','both take their time over low heat'],
+    '烘烤':['都用到烘烤','both use dry heat'],
+    '翻炒':['都得在锅里翻炒','both call for stirring the ingredients in a hot pan'],
+    '煎制':['都要下锅煎','both use a hot pan to brown the surface'],
+    '油炸':['都要下油锅炸','are both deep-fried'],
+    '凉拌':['都用到凉拌的手法','both involve mixing ingredients once they’ve cooled'],
+    '包馅':['都要把馅料包进外皮','both have a filling tucked inside a wrapper']
+  };
+  const pantry=new Set(['水','盐','糖','食用油','植物油','酵母','泡打粉','油','清水','砂糖','淀粉','面糊','面团']);
+  // Use the paired recipe's own wording. A shared ingredient can be a seasoning,
+  // so compare its companions rather than calling it the main ingredient.
+  function companion(list,image,shared,en){
+    const terms=WorldMenu.ingredients(list);
+    const index=terms.findIndex(term=>term!==shared && !pantry.has(term));
+    if(index<0)return;
+    if(!en)return list.split('、')[index];
+    const names=MealTexts[image][1].split(',');
+    return names.length===terms.length ? ingredientName(image,index) : ingredients[terms[index]];
+  }
+  const cityNames=new Set(LocalMenu.cities.map(city=>city.name));
+  function regionName(origin,en){
+    const [country,area]=origin.split(' · ');
+    if(cityNames.has(area))return label(area,en);
+    const name=label(country,en);
+    return en && ['英国','美国','阿联酋'].includes(country) ? 'the '+name : name;
+  }
+  function pairingReason(f,state,en){
     const other=f.pair;
-    const first=other.day>day;
-    const today=dateLabel(day,en), next=dateLabel(other.day,en);
-    const otherName=en?MealTexts[other.image][0]:other.name;
-    const shared=other.ingredient && (en?ingredients[other.ingredient]:other.ingredient);
-    if(shared){
-      if(en)return first
-        ? today+' opens a two-day menu built around '+shared+'. Try it in this dish first, then in '+otherName+' on '+next+'.'
-        : 'The '+next+' menu used '+shared+' in '+otherName+'. On '+today+', the second dish shows another way to use the same ingredient.';
-      return first
-        ? '这两天围绕'+shared+'来做饭。'+today+'用它做'+f.name+'，'+next+'换一道'+otherName+'。'
-        : next+'用'+shared+'做了'+otherName+'。'+today+'接着选'+f.name+'，看看同一种食材还能怎么吃。';
+    const stamp=dateLabel(state.day,en);
+    const next=other.day>state.day;
+    const relative=en?(next?'tomorrow’s':'yesterday’s'):(next?'明天的':'昨天的');
+    const title=en?MealTexts[other.image][0]:other.name;
+    if(other.ingredient){
+      const shared=en?ingredients[other.ingredient]:other.ingredient;
+      const own=companion(f.ingredient,f.image,other.ingredient,en);
+      const theirs=companion(other.ingredients,other.image,other.ingredient,en);
+      if(own && theirs && own!==theirs){
+        if(next)return en
+          ? 'The '+stamp+' menu pairs '+shared+' with '+own+'. In tomorrow’s '+title+', the same ingredient goes with '+theirs+'.'
+          : '同样用'+shared+'，'+stamp+'这道菜配的是'+own+'，明天的'+title+'则配'+theirs+'。';
+        return en ? 'Yesterday’s menu paired '+shared+' with '+theirs+' in '+title+'. For '+stamp+', try '+shared+' with '+own+'.'
+          : '昨天食单上的'+title+'用'+shared+'配'+theirs+'。'+stamp+'换个搭配，试试'+shared+'和'+own+'。';
+      }
+      return en ? 'The '+stamp+' pick and '+relative+' '+title+' both use '+shared+'. Compare how it tastes in the two dishes.'
+        : stamp+'这道菜和'+relative+title+'都用到'+shared+'，正好尝尝它在两道菜里的不同滋味。';
     }
-    const own=en?MealTexts[f.image][1].split(',')[0].trim().toLowerCase():f.ingredient.split('、')[0];
-    const theirs=en?MealTexts[other.image][1].split(',')[0].trim().toLowerCase():other.firstIngredient;
     if(other.technique){
-      const topic=other.technique;
-      if(en)return first
-        ? 'The '+today+' and '+next+' menus explore '+techniques[topic]+'. Start with '+own+' in this dish, then try the technique with '+theirs+' in '+otherName+'.'
-        : 'On '+next+' we picked '+otherName+' for a two-day look at '+techniques[topic]+'. On '+today+', try the same approach with '+own+'.';
-      return first
-        ? today+'和'+next+'用两道菜比较'+topic+'的做法。今天先试'+own+'，明天做'+otherName+'，看看换成'+theirs+'会有什么不同。'
-        : next+'的'+otherName+'和今天这道菜都用到'+topic+'。'+today+'换成'+own+'，可以比较同一种手法做出的两种口感。';
+      const action=techniques[other.technique];
+      return en ? 'The '+stamp+' pick and '+relative+' '+title+' '+action[1]+'.'
+        : stamp+'这道菜和'+relative+title+action[0]+'，正好能尝尝同一种做法带来的不同口感。';
     }
-    const region=other.country && label(other.country,en);
-    if(en)return (region?'These two days explore dishes from '+region+'. ':'This two-day menu changes the main ingredient. ')+
-      (first?'On '+today+', start with '+own+'. On '+next+', try '+theirs+' in '+otherName+'.':
-        'On '+next+' the menu featured '+theirs+' in '+otherName+'. For '+today+', the second dish turns to '+own+'.');
-    return (region?'这两天连着尝'+region+'的两道菜。':'这组两日食单换着主料吃。')+
-      (first?today+'先从'+own+'吃起，'+next+'换成用'+theirs+'做的'+otherName+'。':
-        next+'选了用'+theirs+'做的'+otherName+'，'+today+'接着换'+own+'上桌。');
+    const here=en?ingredientName(f.image):f.ingredient.split('、')[0];
+    const home=!state.borrowed && f.city===state.profile.id;
+    const where=regionName(f.origin,en);
+    if(other.country && where===regionName(other.origin,en)){
+      const region=regionName(other.country,en);
+      return en ? 'The '+stamp+' pick and '+relative+' '+title+' both come from '+region+'. Today the focus is on '+here+'.'
+        : '这两天连着尝两道'+region+'菜。'+stamp+'看'+here+'的做法，'+relative+'食单上是'+title+'。';
+    }
+    if(en){
+      const detail=home?'local cooks':'cooks in '+where;
+      return next
+        ? 'On '+stamp+', see how '+detail+' use '+here+'. Tomorrow’s pick is '+title+'.'
+        : 'After yesterday’s selection of '+title+', the '+stamp+' menu looks at how '+detail+' use '+here+'.';
+    }
+    const focus=home?'看看本地人怎么吃'+here:'看看'+where+'的厨师怎么处理'+here;
+    return next ? stamp+'先'+focus+'，明天换一道'+title+'。'
+      : '昨天食单上是'+title+'。'+stamp+'换个口味，'+focus+'。';
   }
   function meal(f, state, en) {
     const [name, ingredient, method, tastingEN, tastingZH]=MealTexts[f.image];
     const both=(zh,english)=>en?english:zh;
     const origin=label(f.origin,en);
     const month=Number(state.day.slice(5,7));
-    const stamp=dateLabel(state.day,en);
-    const isHome=!state.borrowed && f.city===state.profile.id, isMain=f===state.main || f.image===state.main.image;
+    const isMain=f.image===state.main.image;
     const notes=[];
-    const dated=f.match==='当天';
-    const seasonalNote=market[f.city]?.[f.season];
     const current=f.months?.[month-1];
     const linked=f.linkIngredient && ingredients[f.linkIngredient];
-    let relatedSource=null;
-    if(dated){
-      // The bilingual occasion copy already explains the date and the food custom.
-      notes.push(en?tastingEN:tastingZH);
-    }else if(seasonalNote && current){
-      const ref=cityName(LocalMenu.cities.find(c=>c.id===f.city),en);
-      const crop=en?ingredient.split(',')[0].trim().toLowerCase():f.ingredient.split('、')[0];
-      notes.push(both(stamp+'这道菜选的是'+(isHome?'本地':ref)+'当季的'+crop+'。'+seasonalNote[0],
-        'For '+stamp+', the seasonal pick from '+(isHome?'the local market':ref)+' is '+crop+'. '+seasonalNote[1]));
-    }else if(f.city==='sao-paulo' && current){
-      const first=en?ingredient.split(',')[0].trim().toLowerCase():f.ingredient.split('、')[0];
-      notes.push(both(stamp+'选'+first+'，因为'+(isHome?'当地':'圣保罗')+'批发市场把它列入了本月的采购清单。',
-        'The '+stamp+' pick starts with '+first+', listed in '+(isHome?'the local wholesale market’s':'São Paulo’s wholesale market’s')+' buying guide for this month.'));
-    }else if(f.marketMatch){
-      const hit=f.marketMatch;
-      const crop=en?(ingredients[hit.ingredient] || MealTexts[hit.image][1].split(',')[0].trim().toLowerCase()):hit.ingredient;
-      const ref=cityName(hit.city,en);
-      const where=hit.city.id===state.profile.id && !state.borrowed?both('本地','the local market'):ref;
-      notes.push(both(stamp+'的食材线索来自'+where+'的时令清单。这个月可以留意'+crop+'，今天就用它做'+f.name+'。',
-        'For '+stamp+', we followed the seasonal guide from '+where+'. It lists '+crop+' for this month, so it goes into today’s dish.'));
-      if(hit.url!==f.url)relatedSource={url:hit.url,source:en?sourceName(hit):hit.source};
-    }else if(isMain && f.pair){
-      notes.push(pairingReason(f,state.day,en));
-      if((f.pair.ingredient || f.pair.technique || f.pair.country) && f.pair.url && f.pair.url!==f.url)relatedSource={url:f.pair.url,source:en?sourceName(f.pair):f.pair.source};
-    }else if(linked && f.linkImage!==f.image){
-      const ref=en?MealTexts[f.linkImage][0]:f.linkName;
-      notes.push(both(stamp+'的主菜是'+ref+'。用到的'+f.linkIngredient+'，也可以拿来做这道菜。',
-        'The '+stamp+' menu features '+ref+'. This dish gives you another way to use its '+linked+'.'));
-      const counterpart=state.main;
-      if(f.linkImage===counterpart.image && counterpart.url!==f.url)relatedSource={url:counterpart.url,source:en?sourceName(counterpart):counterpart.source};
-    }else if(!isMain){
-      const lead=en?MealTexts[state.main.image][0]:state.main.name;
-      const first=en?ingredient.split(',')[0].trim().toLowerCase():f.ingredient.split('、')[0];
-      notes.push(both(stamp+'的主菜是'+lead+'。同一天的另一种选择，是这道用'+first+'做的'+f.name+'。',
-        'An alternative to '+lead+' on the '+stamp+' menu is '+name+', made with '+first+'.'));
-    }
-    if(!dated){
-      if(current && (CityFoodContext[f.image] || traditions[f.city])){
-        notes.push(both(current.reason,CityFoodContext[f.image] || traditions[f.city]));
+    let related=null;
+    if(f.match!=='当天'){
+      if(f.marketMatch){
+        notes.push(marketReason(f.marketMatch,state,en));
+        related=f.marketMatch;
+      }else if(isMain && f.pair){
+        notes.push(pairingReason(f,state,en));
+        related=f.pair;
+      }else if(linked && f.linkImage===state.main.image){
+        const lead=en?MealTexts[f.linkImage][0]:f.linkName;
+        notes.push(both('和今天的主菜'+lead+'一样，这道菜也用到了'+f.linkIngredient+'。',
+          'This dish shares '+linked+' with today’s main pick, '+lead+'.'));
+        related=state.main;
       }
-      notes.push(en?tastingEN:tastingZH);
+      if(current && CityFoodContext[f.image])notes.push(both(current.reason,CityFoodContext[f.image]));
     }
+    const relatedSource=related && related.url!==f.url
+      ? {url:related.url,source:en?sourceName(related):related.source}
+      : null;
+    notes.push(en?tastingEN:tastingZH);
     if(state.borrowed && isMain){
       const profile=cityName(state.profile,en);
       notes.push(both('当地食单尚在收录，这一页借鉴'+profile+'的菜单。','This location borrows its daily menu from '+profile+'.'));

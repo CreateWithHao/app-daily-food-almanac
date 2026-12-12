@@ -38,7 +38,15 @@ for (const city of LocalMenu.cities) {
     }
     const events=WorldMenu.events(date);
     for(const event of events) assert(names.has(event.name), message);
-    if(main.match==='当天') assert(events.some(f=>f.image===main.image), message);
+    if(main.match==='当天'){
+      assert(events.some(f=>f.image===main.image), message);
+      const local=cards.find(f=>f.match!=='当天');
+      assert.equal(local.city,city.id,message);
+      assert(LocalMenu.monthly(city,new Date(ms).getUTCMonth()).some(f=>f.image===local.image),message);
+    }
+    if(date==='2026-12-12'){
+      assert.equal(new Set(cards.map(f=>f.origin.split(' · ')[0])).size,3,message);
+    }
     const pairMs=Date.parse(main.pair.day+'T00:00:00Z');
     assert.equal(Math.abs(ms-pairMs),dayMs,message);
     if(pairMs<ms){
@@ -52,6 +60,7 @@ for (const city of LocalMenu.cities) {
       if(main.pair.country)for(const dish of [main,adjacent])assert.equal(main.pair.country,dish.origin.split(' · ')[0],message);
       assert.equal(adjacent.url,main.pair.url,message);
       assert.equal(adjacent.source,main.pair.source,message);
+      assert.equal(adjacent.ingredient,main.pair.ingredients,message);
       assert.equal(adjacent.ingredient.split('、')[0],main.pair.firstIngredient,message);
       if(main.pair.ingredient)for(const dish of [main,adjacent]){
         assert(WorldMenu.ingredients(dish.ingredient).includes(main.pair.ingredient),message);
