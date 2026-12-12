@@ -34,6 +34,8 @@ i svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stro
 .brand > *{letter-spacing:var(--tracking);margin-inline-end:calc(-1 * var(--tracking));text-align:center}
 .brand span{font:900 46px/1 var(--serif);--tracking:-4px}
 .brand small{font:600 12px/1.15 var(--sans);--tracking:.1em}
+/* Optical alignment under the three Chinese characters. */
+html:lang(zh) .brand small{--tracking:.025em;transform:translateX(.2em)}
 html:lang(en) .brand span{font:700 clamp(28px,3.2vw,44px)/1 Georgia,serif;--tracking:-.065em}
 html:lang(en) .world-kicker,html:lang(en) #dishEnglish{display:none}
 .header-actions{gap:16px;min-width:0}
