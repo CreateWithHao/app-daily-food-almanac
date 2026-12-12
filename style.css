@@ -116,7 +116,7 @@ html:lang(en) .dish-reason p{line-height:1.6}
 .card-title i{color:var(--red)}
 .card-reason{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:14px;line-height:1.65;margin-top:7px;color:#655e54}
 footer{margin-top:46px;justify-content:space-between;border-top:1px solid var(--line);padding:14px 0 22px;color:var(--muted)}
-footer span{font:800 18px var(--serif)}
+footer .credit{font:700 14px Georgia,serif}
 footer button{font-size:13px;gap:5px;min-height:44px}
 footer svg{width:15px}
 
