@@ -25,11 +25,11 @@ i svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stro
 #openCal,.hero-actions,.note-head,.cover-meta,.photo-place,.world-heading,.card-title,footer,footer button,
 .primary,.share,.detail-title,.region{display:flex;align-items:center}
 .masthead{min-height:92px;justify-content:space-between;gap:16px;border-bottom:1.5px solid var(--ink);padding-top:env(safe-area-inset-top)}
-.brand{color:var(--red);gap:13px;text-decoration:none;white-space:nowrap}
+.brand{flex-direction:column;align-items:center;color:var(--red);gap:5px;text-decoration:none;white-space:nowrap}
 .brand span{font:900 46px/1 var(--serif);letter-spacing:-4px}
-.brand small{font:700 11px/1.15 Georgia,serif;letter-spacing:1.15px}
+.brand small{font:600 12px/1.15 var(--sans);letter-spacing:.1em}
 html:lang(en) .brand span{font:700 clamp(28px,3.2vw,44px)/1 Georgia,serif;letter-spacing:-.065em}
-html:lang(en) .brand small,html:lang(en) .world-kicker,html:lang(en) #dishEnglish{display:none}
+html:lang(en) .world-kicker,html:lang(en) #dishEnglish{display:none}
 .header-actions{gap:16px;min-width:0}
 .place{gap:6px;min-width:0;min-height:44px;font-size:15px;font-weight:550}
 .place span{max-width:8em;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
@@ -115,8 +115,7 @@ html:lang(en) .dish-reason p{line-height:1.6}
 .card-title{gap:10px;justify-content:space-between;font:800 24px/1.3 var(--serif);letter-spacing:-.035em}
 .card-title i{color:var(--red)}
 .card-reason{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:14px;line-height:1.65;margin-top:7px;color:#655e54}
-footer{margin-top:46px;justify-content:space-between;border-top:1px solid var(--line);padding:14px 0 22px;color:var(--muted)}
-footer .credit{font:700 14px Georgia,serif}
+footer{margin-top:46px;justify-content:center;border-top:1px solid var(--line);padding:14px 0 22px;color:var(--muted)}
 footer button{font-size:13px;gap:5px;min-height:44px}
 footer svg{width:15px}
 
@@ -211,7 +210,6 @@ html:lang(en) .pick-action{font-size:12px}
 @media(max-width:900px){
   .bottom-nav{gap:15px}
   .bottom-nav>a,.bottom-nav>button{font-size:14px}
-  .brand small{display:none}
   .date-strip{grid-template-columns:1fr 44px 45% 44px 1fr}
   #openCal i:first-child{display:none}
   .place span{max-width:5.4em}
@@ -222,9 +220,9 @@ html:lang(en) .pick-action{font-size:12px}
   :root{--gutter:clamp(16px,5vw,28px)}
   .publication{max-width:610px;padding-bottom:calc(60px + env(safe-area-inset-bottom))}
   .masthead{min-height:calc(68px + env(safe-area-inset-top));gap:12px}
-  .brand{gap:9px}
+  .brand{gap:4px}
   .brand span{font-size:36px;letter-spacing:-3px}
-  .brand small{display:block;font-size:9px;letter-spacing:.9px}
+  .brand small{font-size:10px;letter-spacing:.08em}
   html:lang(en) .brand span{font-size:clamp(22px,6.7vw,32px)}
   .header-actions{gap:9px}
   #langSwitch,.place{font-size:13px}
@@ -297,10 +295,9 @@ html:lang(en) .pick-action{font-size:12px}
   footer{margin-top:12px;padding:6px 0 14px}
 }
 @media(max-width:374px){
-  .brand small{display:none}
   .header-actions{gap:6px}
-  .masthead{min-height:calc(60px + env(safe-area-inset-top))}
-  html:lang(en) .brand span{max-width:4.5em;white-space:normal;line-height:.86;font-size:23px}
+  .masthead{min-height:calc(66px + env(safe-area-inset-top))}
+  html:lang(en) .brand span{font-size:clamp(18px,5.9vw,22px)}
   .bottom-nav>a,.bottom-nav>button{font-size:10px}
   .week{margin-inline:-10px}
   .calendar #calGrid span{padding-inline:0}
