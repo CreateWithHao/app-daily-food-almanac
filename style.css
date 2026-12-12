@@ -25,14 +25,11 @@ i svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stro
 #openCal,.hero-actions,.note-head,.cover-meta,.photo-place,.world-heading,.card-title,footer,footer button,
 .primary,.share,.detail-title,.region{display:flex;align-items:center}
 .masthead{min-height:92px;justify-content:space-between;gap:16px;border-bottom:1.5px solid var(--ink);padding-top:env(safe-area-inset-top)}
-.brand{flex-direction:column;align-items:center;color:var(--red);gap:5px;text-decoration:none;white-space:nowrap}
-/* Discount the final letter spacing when centering the two lines. */
-.brand > *{letter-spacing:var(--tracking);margin-inline-end:calc(-1 * var(--tracking));text-align:center}
-.brand span{font:900 46px/1 var(--serif);--tracking:-4px}
-.brand small{font:600 12px/1.15 var(--sans);--tracking:.1em}
-/* Optical alignment under the three Chinese characters. */
-html:lang(zh) .brand small{--tracking:.025em;transform:translateX(.2em)}
-html:lang(en) .brand span{font:700 clamp(28px,3.2vw,44px)/1 Georgia,serif;--tracking:-.065em}
+.brand{flex-direction:column;align-items:flex-start;color:var(--red);gap:5px;text-decoration:none;white-space:nowrap}
+.brand span{font:900 46px/1 var(--serif);letter-spacing:-4px}
+.brand small{font:600 12px/1.15 var(--sans);letter-spacing:.1em}
+html:lang(zh) .brand small{letter-spacing:.025em}
+html:lang(en) .brand span{font:700 clamp(28px,3.2vw,44px)/1 Georgia,serif;letter-spacing:-.065em}
 html:lang(en) .world-kicker,html:lang(en) #dishEnglish{display:none}
 .header-actions{gap:16px;min-width:0}
 .place{gap:6px;min-width:0;min-height:44px;font-size:15px;font-weight:550}
@@ -225,8 +222,8 @@ html:lang(en) .pick-action{font-size:12px}
   .publication{max-width:610px;padding-bottom:calc(60px + env(safe-area-inset-bottom))}
   .masthead{min-height:calc(68px + env(safe-area-inset-top));gap:12px}
   .brand{gap:4px}
-  .brand span{font-size:36px;--tracking:-3px}
-  .brand small{font-size:10px;--tracking:.08em}
+  .brand span{font-size:36px;letter-spacing:-3px}
+  .brand small{font-size:10px;letter-spacing:.08em}
   html:lang(en) .brand span{font-size:clamp(22px,6.7vw,32px)}
   .header-actions{gap:9px}
   #langSwitch,.place{font-size:13px}
